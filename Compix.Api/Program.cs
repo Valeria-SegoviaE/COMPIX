@@ -29,6 +29,15 @@ if (jwtSettings.ExpirationMinutes <= 0)
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(
+                builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                    ?? Array.Empty<string>())
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 builder.Services.AddScoped<IEquipoService, EquipoService>();
 builder.Services.AddScoped<IAsignacionesService, AsignacionesService>();
 builder.Services.AddScoped<IMantenimientosService, MantenimientosService>();
@@ -167,6 +176,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
