@@ -1,3 +1,4 @@
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Historial;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/historial")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class HistorialController(IHistorialService historialService) : ControllerBase
 {
     /// <summary>Lista los movimientos de todos los equipos, del más reciente al más antiguo.</summary>

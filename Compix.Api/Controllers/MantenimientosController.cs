@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Mantenimientos;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/mantenimientos")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class MantenimientosController(IMantenimientosService mantenimientosService)
     : ControllerBase
 {

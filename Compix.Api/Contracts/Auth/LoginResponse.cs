@@ -6,4 +6,5 @@ namespace Compix.Api.Contracts.Auth;
 public sealed record LoginResponse(
     string Token,
     DateTime ExpiraEnUtc,
-    UsuarioResponse Usuario);
+    UsuarioResponse Usuario,
+    bool DebeCambiarContrasena);

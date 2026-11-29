@@ -1,3 +1,4 @@
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Departamentos;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/departamentos")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class DepartamentosController(IDepartamentosService departamentosService) : ControllerBase
 {
     /// <summary>Obtiene los departamentos registrados.</summary>
@@ -21,6 +22,7 @@ public sealed class DepartamentosController(IDepartamentosService departamentosS
 
     /// <summary>Registra un departamento.</summary>
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> Crear(
@@ -34,6 +36,7 @@ public sealed class DepartamentosController(IDepartamentosService departamentosS
 
     /// <summary>Actualiza el nombre y la ubicación física de un departamento.</summary>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

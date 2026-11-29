@@ -6,6 +6,7 @@ using Compix.Api.Data;
 using Compix.Api.Middleware;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi;
 using Microsoft.IdentityModel.Tokens;
@@ -101,8 +102,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var principal = context.Principal;
                 var idValue = principal?.FindFirstValue(ClaimTypes.NameIdentifier);
                 var role = principal?.FindFirstValue(ClaimTypes.Role);
+                var forcePasswordChangeValue = principal?.FindFirstValue(
+                    JwtClaims.DebeCambiarContrasena);
 
-                if (!int.TryParse(idValue, out var idUsuario) || string.IsNullOrWhiteSpace(role))
+                if (!int.TryParse(idValue, out var idUsuario)
+                    || string.IsNullOrWhiteSpace(role)
+                    || !bool.TryParse(forcePasswordChangeValue, out var debeCambiarContrasena))
                 {
                     context.Fail("El token no contiene identidad o rol válidos.");
                     return;
@@ -113,6 +118,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 if (!await usuariosService.PuedeAccederAsync(
                         idUsuario,
                         role,
+                        debeCambiarContrasena,
                         context.HttpContext.RequestAborted))
                 {
                     context.Fail("La cuenta está inactiva o el rol ya no es válido.");
@@ -120,7 +126,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.DefaultPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim(JwtClaims.DebeCambiarContrasena, bool.FalseString.ToLowerInvariant())
+        .Build();
+    options.AddPolicy(
+        AuthorizationPolicies.CambioContrasenaCompletado,
+        policy => policy
+            .RequireAuthenticatedUser()
+            .RequireClaim(JwtClaims.DebeCambiarContrasena, bool.FalseString.ToLowerInvariant()));
+    options.AddPolicy(
+        AuthorizationPolicies.CambioContrasenaRequerido,
+        policy => policy
+            .RequireAuthenticatedUser()
+            .RequireClaim(JwtClaims.DebeCambiarContrasena, bool.TrueString.ToLowerInvariant()));
+});
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 

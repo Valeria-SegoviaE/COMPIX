@@ -41,11 +41,14 @@ public sealed class UsuariosService(
             request.Correo,
             request.Rol,
             true,
+            true,
             DateTime.UtcNow);
         var passwordHash = passwordHasher.HashPassword(user, request.Contrasena);
         const string insertSql = """
-            INSERT INTO Usuarios_Sistema (nombre_completo, correo, password_hash, rol, activo)
-            VALUES (@NombreCompleto, @Correo, @PasswordHash, @Rol, TRUE)
+            INSERT INTO Usuarios_Sistema (
+                nombre_completo, correo, password_hash, rol, activo, debe_cambiar_contrasena
+            )
+            VALUES (@NombreCompleto, @Correo, @PasswordHash, @Rol, TRUE, TRUE)
             """;
         const string selectSql = """
             SELECT
@@ -116,6 +119,7 @@ public sealed class UsuariosService(
     public async Task<bool> PuedeAccederAsync(
         int idUsuario,
         string rol,
+        bool debeCambiarContrasena,
         CancellationToken cancellationToken)
     {
         const string sql = """
@@ -125,13 +129,19 @@ public sealed class UsuariosService(
                 WHERE id_usuario = @IdUsuario
                   AND rol = @Rol
                   AND activo = TRUE
+                  AND debe_cambiar_contrasena = @DebeCambiarContrasena
             )
             """;
 
         await using var connection = connectionFactory.CreateConnection();
         return await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
             sql,
-            new { IdUsuario = idUsuario, Rol = rol },
+            new
+            {
+                IdUsuario = idUsuario,
+                Rol = rol,
+                DebeCambiarContrasena = debeCambiarContrasena
+            },
             cancellationToken: cancellationToken));
     }
 }

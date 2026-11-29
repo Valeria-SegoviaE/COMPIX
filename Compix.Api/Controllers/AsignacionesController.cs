@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Asignaciones;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/asignaciones")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class AsignacionesController(IAsignacionesService asignacionesService) : ControllerBase
 {
     /// <summary>Lista las asignaciones que todavía no se han devuelto.</summary>

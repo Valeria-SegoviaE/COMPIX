@@ -6,4 +6,5 @@ public sealed record UsuarioAutenticado(
     string Correo,
     string Rol,
     bool Activo,
+    bool DebeCambiarContrasena,
     DateTime FechaCreacion);
