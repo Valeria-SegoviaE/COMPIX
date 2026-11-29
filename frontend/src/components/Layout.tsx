@@ -12,6 +12,7 @@ const navItems: { to: string; label: string; icon: IconName }[] = [
   { to: '/inventario', label: 'Inventario', icon: 'monitor' },
   { to: '/asignaciones', label: 'Asignaciones', icon: 'users' },
   { to: '/historial', label: 'Historial', icon: 'history' },
+  { to: '/directorio', label: 'Directorio', icon: 'building' },
   { to: '/configuracion', label: 'Configuración', icon: 'settings' },
 ]
 
@@ -21,6 +22,8 @@ const titles: Record<string, { title: string; subtitle: string }> = {
   '/inventario/nuevo': { title: 'Registrar nuevo equipo', subtitle: 'Ingresa la información técnica del equipo' },
   '/asignaciones': { title: 'Asignaciones', subtitle: 'Gestiona los equipos asignados al personal' },
   '/historial': { title: 'Historial de movimientos', subtitle: 'Consulta la actividad reciente de los equipos' },
+  '/directorio': { title: 'Departamentos y empleados', subtitle: 'Consulta el directorio de la organización' },
+  '/perfil': { title: 'Mi perfil', subtitle: 'Consulta la información de tu cuenta' },
   '/configuracion': { title: 'Configuración', subtitle: 'Personaliza las preferencias generales del sistema' },
 }
 
@@ -79,11 +82,15 @@ export function Layout() {
         <div className="sidebar-support">
           <span>¿Necesitas ayuda?</span>
           <p>Consulta el centro de soporte</p>
-          <a href={`${import.meta.env.VITE_API_URL ?? ''}/swagger`} target="_blank" rel="noreferrer">Ver documentación <Icon name="chevron" size={14} /></a>
+          <a href={import.meta.env.DEV ? `${import.meta.env.VITE_API_URL ?? ''}/swagger` : '/documentacion'} target={import.meta.env.DEV ? '_blank' : undefined} rel={import.meta.env.DEV ? 'noreferrer' : undefined}>
+            {import.meta.env.DEV ? 'Ver documentación API' : 'Información de documentación'} <Icon name="chevron" size={14} />
+          </a>
         </div>
         <div className="sidebar-profile">
           <div className="avatar">{session?.initials ?? 'CG'}</div>
-          <div><strong>{session?.name ?? 'Carlos Gómez'}</strong><span>{session?.role === 'Admin' ? 'Administrador TI' : 'Técnico de soporte'}</span></div>
+          <NavLink to="/perfil" className="sidebar-profile-link">
+            <strong>{session?.name}</strong><span>{session?.role === 'Admin' ? 'Admin' : 'Soporte'}</span>
+          </NavLink>
           <button aria-label="Cerrar sesión" onClick={handleLogout}><Icon name="logout" size={18} /></button>
         </div>
       </aside>

@@ -4,10 +4,12 @@ import { Icon } from '../components/Icon'
 import { Button } from '../components/Button'
 import { EquipmentTable } from '../components/EquipmentTable'
 import { useEquipment } from '../context/EquipmentContext'
+import { getSession } from '../services/auth'
 
 export default function Inventario() {
   const { equipment, removeEquipment, loading, error, refresh } = useEquipment()
   const navigate = useNavigate()
+  const isAdmin = getSession()?.role === 'Admin'
   const [searchParams] = useSearchParams()
   const [actionError, setActionError] = useState('')
   const [query, setQuery] = useState('')
@@ -62,7 +64,7 @@ export default function Inventario() {
         equipment={filtered}
         showDetail={(item) => navigate(`/inventario/${item.id}`)}
         editItem={(item) => navigate(`/inventario/${item.id}?editar=1`)}
-        deleteItem={retireEquipment}
+        deleteItem={isAdmin ? retireEquipment : undefined}
       />
       <div className="table-footer">
         <span>Mostrando <strong>{filtered.length}</strong> de <strong>{equipment.length}</strong> equipos</span>
