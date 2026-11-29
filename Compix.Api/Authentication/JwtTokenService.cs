@@ -18,7 +18,8 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options) : IJwtTokenSer
             new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
             new Claim(ClaimTypes.Name, usuario.NombreCompleto),
             new Claim(ClaimTypes.Email, usuario.Correo),
-            new Claim(ClaimTypes.Role, usuario.Rol)
+            new Claim(ClaimTypes.Role, usuario.Rol),
+            new Claim(JwtClaims.DebeCambiarContrasena, usuario.DebeCambiarContrasena.ToString().ToLowerInvariant())
         };
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(key),

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Equipos;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/equipos")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class EquiposController(IEquipoService equipoService) : ControllerBase
 {
     /// <summary>Lista equipos con filtros opcionales por estado, tipo, marca y búsqueda.</summary>
@@ -116,6 +117,7 @@ public sealed class EquiposController(IEquipoService equipoService) : Controller
 
     /// <summary>Da de baja lógica a un equipo y registra el movimiento en el historial.</summary>
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DarDeBaja(

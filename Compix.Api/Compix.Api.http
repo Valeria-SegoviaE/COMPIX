@@ -16,6 +16,16 @@ Content-Type: application/json
   "contrasena": "reemplaza-por-la-contrasena"
 }
 
+### Cambiar contraseña temporal (usar el JWT de la respuesta del login)
+POST {{baseUrl}}/api/auth/cambiar-contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contrasenaActual": "reemplaza-por-la-contrasena-temporal",
+  "nuevaContrasena": "reemplaza-por-una-contrasena-nueva"
+}
+
 ### Obtener perfil
 GET {{baseUrl}}/api/auth/perfil
 Authorization: Bearer {{token}}

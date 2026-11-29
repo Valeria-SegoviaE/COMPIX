@@ -1,3 +1,4 @@
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Dashboard;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/dashboard")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class DashboardController(IDashboardService dashboardService) : ControllerBase
 {
     /// <summary>Obtiene los contadores principales del inventario.</summary>

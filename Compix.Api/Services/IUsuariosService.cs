@@ -13,5 +13,6 @@ public interface IUsuariosService
     Task<bool> PuedeAccederAsync(
         int idUsuario,
         string rol,
+        bool debeCambiarContrasena,
         CancellationToken cancellationToken);
 }

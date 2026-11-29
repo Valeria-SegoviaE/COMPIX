@@ -8,7 +8,9 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/usuarios")]
-[Authorize(Roles = Roles.Admin)]
+[Authorize(
+    Roles = Roles.Admin,
+    Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class UsuariosController(IUsuariosService usuariosService) : ControllerBase
 {
     /// <summary>Lista los usuarios de TI, incluidos los accesos desactivados.</summary>

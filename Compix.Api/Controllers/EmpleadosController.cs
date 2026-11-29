@@ -1,3 +1,4 @@
+using Compix.Api.Authentication;
 using Compix.Api.Contracts.Empleados;
 using Compix.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Compix.Api.Controllers;
 
 [ApiController]
 [Route("api/empleados")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.CambioContrasenaCompletado)]
 public sealed class EmpleadosController(IEmpleadosService empleadosService) : ControllerBase
 {
     /// <summary>Lista empleados y permite filtrar por nombre y departamento.</summary>
@@ -35,6 +36,7 @@ public sealed class EmpleadosController(IEmpleadosService empleadosService) : Co
 
     /// <summary>Registra un empleado.</summary>
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> Crear(
@@ -53,6 +55,7 @@ public sealed class EmpleadosController(IEmpleadosService empleadosService) : Co
 
     /// <summary>Actualiza los datos de un empleado.</summary>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -67,6 +70,7 @@ public sealed class EmpleadosController(IEmpleadosService empleadosService) : Co
 
     /// <summary>Da de baja lógica a un empleado.</summary>
     [HttpPatch("{id:int}/baja")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DarDeBaja(
