@@ -10,6 +10,7 @@ public sealed record AsignacionResponse(
     string Modelo,
     int IdEmpleado,
     string NombreEmpleado,
+    string? Departamento,
     string NumeroNomina,
     int IdUsuarioAsigna,
     string NombreUsuarioAsigna,

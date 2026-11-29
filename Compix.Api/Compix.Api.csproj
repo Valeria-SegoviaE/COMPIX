@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>9ed94116-3073-44d4-b71f-46340c2972b9</UserSecretsId>
+    <PathMap>$(MSBuildProjectDirectory)=/_/Compix.Api</PathMap>
   </PropertyGroup>
 
   <ItemGroup>

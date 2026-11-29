@@ -13,7 +13,7 @@ public sealed record EquipoResponse(
     string? Almacenamiento,
     string? SistemaOperativo,
     string? EstadoOperativo,
-    DateOnly? FechaAdquisicion,
+    DateTime? FechaAdquisicion,
     string? NotasGenerales,
     int? IdEmpleadoAsignado,
     string? EmpleadoAsignado,
