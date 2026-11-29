@@ -4,7 +4,7 @@ import { Button } from '../components/Button'
 import { Field } from '../components/FormFields'
 import { apiRequest } from '../services/api'
 
-type SettingsTab = 'company' | 'users' | 'notifications' | 'catalogs'
+type SettingsTab = 'company' | 'users' | 'notifications'
 interface CompanySettings {
   name: string
   taxId: string
@@ -19,12 +19,6 @@ interface UserRecord {
   rol: string
   activo: boolean
 }
-interface DepartmentRecord {
-  idDepartamento: number
-  nombre: string
-  ubicacionFisica?: string | null
-}
-
 const initialCompany: CompanySettings = {
   name: 'Grupo Nova Tecnología',
   taxId: 'GNT-920418-MX7',
@@ -52,11 +46,10 @@ function readNotifications() {
   }
 }
 
-const sections: { id: SettingsTab; label: string; icon: 'building' | 'users' | 'bell' | 'grid' }[] = [
+const sections: { id: SettingsTab; label: string; icon: 'building' | 'users' | 'bell' }[] = [
   { id: 'company', label: 'Información de la empresa', icon: 'building' },
   { id: 'users', label: 'Usuarios y permisos', icon: 'users' },
   { id: 'notifications', label: 'Notificaciones', icon: 'bell' },
-  { id: 'catalogs', label: 'Catálogos del sistema', icon: 'grid' },
 ]
 
 export default function Configuracion() {
@@ -64,22 +57,18 @@ export default function Configuracion() {
   const [company, setCompany] = useState(readCompanySettings)
   const [notifications, setNotifications] = useState(readNotifications)
   const [users, setUsers] = useState<UserRecord[]>([])
-  const [departments, setDepartments] = useState<DepartmentRecord[]>([])
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [userFormOpen, setUserFormOpen] = useState(false)
   const [userForm, setUserForm] = useState({ nombreCompleto: '', correo: '', contrasena: '', rol: 'Soporte' })
-  const [departmentId, setDepartmentId] = useState<number | null>(null)
-  const [departmentForm, setDepartmentForm] = useState({ nombre: '', ubicacionFisica: '' })
 
   const loadSettingsData = async () => {
     setLoading(true)
     setError('')
     try {
-      if (tab === 'users') setUsers(await apiRequest<UserRecord[]>('/api/usuarios') ?? [])
-      if (tab === 'catalogs') setDepartments(await apiRequest<DepartmentRecord[]>('/api/departamentos') ?? [])
+      setUsers(await apiRequest<UserRecord[]>('/api/usuarios') ?? [])
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'No fue posible cargar la configuración.')
     } finally {
@@ -88,7 +77,7 @@ export default function Configuracion() {
   }
 
   useEffect(() => {
-    if (tab === 'users' || tab === 'catalogs') void loadSettingsData()
+    if (tab === 'users') void loadSettingsData()
   }, [tab])
 
   const saveCompany = (event: FormEvent<HTMLFormElement>) => {
@@ -151,49 +140,6 @@ export default function Configuracion() {
     } finally {
       setSaving(false)
     }
-  }
-
-  const saveDepartment = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setSaving(true)
-    setError('')
-    setNotice('')
-    const request = {
-      nombre: departmentForm.nombre.trim(),
-      ubicacionFisica: departmentForm.ubicacionFisica.trim() || null,
-    }
-    try {
-      if (departmentId === null) {
-        const created = await apiRequest<DepartmentRecord>('/api/departamentos', {
-          method: 'POST',
-          body: JSON.stringify(request),
-        })
-        if (created) setDepartments((items) => [created, ...items])
-        else await loadSettingsData()
-        setNotice('El departamento se creó correctamente.')
-      } else {
-        await apiRequest(`/api/departamentos/${departmentId}`, {
-          method: 'PUT',
-          body: JSON.stringify(request),
-        })
-        setDepartments((items) => items.map((item) => item.idDepartamento === departmentId
-          ? { ...item, nombre: request.nombre, ubicacionFisica: request.ubicacionFisica }
-          : item))
-        setNotice('El departamento se actualizó correctamente.')
-      }
-      setDepartmentId(null)
-      setDepartmentForm({ nombre: '', ubicacionFisica: '' })
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'No fue posible guardar el departamento.')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const beginDepartmentEdit = (department: DepartmentRecord) => {
-    setDepartmentId(department.idDepartamento)
-    setDepartmentForm({ nombre: department.nombre, ubicacionFisica: department.ubicacionFisica ?? '' })
-    setError('')
   }
 
   return (
@@ -262,25 +208,6 @@ export default function Configuracion() {
           </form>
         )}
 
-        {tab === 'catalogs' && (
-          <>
-            <div className="section-title"><span><Icon name="grid" /></span><div><h2>Catálogos del sistema</h2><p>Administra los departamentos disponibles para los empleados</p></div></div>
-            <form className="form-grid" onSubmit={saveDepartment}>
-              <Field label="Nombre del departamento" required value={departmentForm.nombre} placeholder="Ej. Finanzas" onChange={(value) => setDepartmentForm({ ...departmentForm, nombre: value })} />
-              <Field label="Ubicación física" value={departmentForm.ubicacionFisica} placeholder="Ej. Piso 2" onChange={(value) => setDepartmentForm({ ...departmentForm, ubicacionFisica: value })} />
-              <div className="form-actions"><Button type="submit" icon="check" disabled={saving}>{saving ? 'Guardando...' : departmentId === null ? 'Agregar departamento' : 'Guardar departamento'}</Button>
-                {departmentId !== null && <Button variant="secondary" onClick={() => { setDepartmentId(null); setDepartmentForm({ nombre: '', ubicacionFisica: '' }) }}>Cancelar</Button>}
-              </div>
-            </form>
-            <div className="table-scroll"><table>
-              <thead><tr><th>DEPARTAMENTO</th><th>UBICACIÓN</th><th>ACCIÓN</th></tr></thead>
-              <tbody>{departments.map((department) => <tr key={department.idDepartamento}>
-                <td>{department.nombre}</td><td>{department.ubicacionFisica || '—'}</td>
-                <td><button className="link-button" type="button" onClick={() => beginDepartmentEdit(department)}>Editar</button></td>
-              </tr>)}</tbody>
-            </table>{!loading && !error && departments.length === 0 && <div className="empty-state">No hay departamentos registrados.</div>}</div>
-          </>
-        )}
       </section>
     </div>
   )

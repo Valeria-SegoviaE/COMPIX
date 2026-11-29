@@ -6,6 +6,7 @@ import { Button } from '../components/Button'
 import { initials, statusClass } from '../components/EquipmentTable'
 import { useEquipment } from '../context/EquipmentContext'
 import { changeEquipmentStatus, getAssignments, getTimeline, typeToApi, updateEquipment } from '../services/equipmentService'
+import { getSession } from '../services/auth'
 import type { Assignment, TimelineEvent } from '../types'
 
 interface EditForm {
@@ -50,6 +51,7 @@ export default function DetalleEquipo() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { equipment, loading, replaceEquipment } = useEquipment()
   const navigate = useNavigate()
+  const isAdmin = getSession()?.role === 'Admin'
   const item = equipment.find((e) => e.id === id)
   const [dialog, setDialog] = useState<'edit' | 'status' | null>(null)
   const [saving, setSaving] = useState(false)
@@ -118,6 +120,7 @@ export default function DetalleEquipo() {
 
   const openStatus = () => {
     if (!item) return
+    if (!isAdmin && item.status === 'Baja') return
     setNextStatus(item.status as EquipmentStatus)
     setError('')
     setNotice('')
@@ -192,7 +195,7 @@ export default function DetalleEquipo() {
         </div>
         <div className="detail-actions">
           <Button variant="secondary" icon="edit" onClick={openEdit}>Editar información</Button>
-          <Button icon="swap" onClick={openStatus}>Cambiar estado</Button>
+          {!(item.status === 'Baja' && !isAdmin) && <Button icon="swap" onClick={openStatus}>Cambiar estado</Button>}
         </div>
       </section>
       <div className="detail-grid">
@@ -282,7 +285,7 @@ export default function DetalleEquipo() {
                       <option value="Disponible">Disponible</option>
                       <option value="Activo">Activo</option>
                       <option value="Mantenimiento">En Mantenimiento</option>
-                      <option value="Baja">Dado de Baja</option>
+                      {isAdmin && <option value="Baja">Dado de Baja</option>}
                     </select>
                   </label>
                   {error && <div className="login-error" role="alert">{error}</div>}
