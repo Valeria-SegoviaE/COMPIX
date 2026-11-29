@@ -17,6 +17,7 @@ public sealed class AsignacionesService(IMySqlConnectionFactory connectionFactor
             e.modelo AS Modelo,
             a.id_empleado AS IdEmpleado,
             emp.nombre_completo AS NombreEmpleado,
+            dep.nombre AS Departamento,
             emp.numero_nomina AS NumeroNomina,
             a.id_usuario_asigna AS IdUsuarioAsigna,
             u.nombre_completo AS NombreUsuarioAsigna,
@@ -27,6 +28,7 @@ public sealed class AsignacionesService(IMySqlConnectionFactory connectionFactor
         FROM Asignaciones a
         INNER JOIN Equipos e ON e.id_equipo = a.id_equipo
         INNER JOIN Empleados emp ON emp.id_empleado = a.id_empleado
+        LEFT JOIN Departamentos dep ON dep.id_departamento = emp.id_departamento
         INNER JOIN Usuarios_Sistema u ON u.id_usuario = a.id_usuario_asigna
         """;
 
