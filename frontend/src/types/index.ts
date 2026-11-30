@@ -7,6 +7,7 @@ export type IconName =
 export type EquipmentStatus = 'Activo' | 'Disponible' | 'Mantenimiento' | 'Baja'
 
 export interface Equipment {
+  numericId?: number
   id: string
   name: string
   type: string
@@ -20,24 +21,35 @@ export interface Equipment {
   processor: string
   ram: string
   storage: string
+  operatingSystem?: string
+  acquisitionDate?: string
+  notes?: string
 }
 
 export interface Assignment {
+  idAssignment: number
+  equipmentNumericId: number
+  employeeNumericId: number
   employee: string
   department: string
   equipmentName: string
   equipmentId: string
+  serial: string
   date: string
   status: string
 }
 
 export interface TimelineEvent {
+  id: number
+  equipmentNumericId: number
+  occurredAt: string
   date: string
   time: string
   icon: IconName
   color: string
   type: string
   equipment: string
+  responsible: string
   title: string
   description: string
 }
