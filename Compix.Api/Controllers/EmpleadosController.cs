@@ -38,6 +38,7 @@ public sealed class EmpleadosController(IEmpleadosService empleadosService) : Co
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> Crear(
         EmpleadoRequest request,
