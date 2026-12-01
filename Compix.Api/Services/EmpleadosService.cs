@@ -1,3 +1,4 @@
+using System.Data;
 using Compix.Api.Contracts.Empleados;
 using Compix.Api.Data;
 using Dapper;
@@ -11,27 +12,15 @@ public sealed class EmpleadosService(IMySqlConnectionFactory connectionFactory) 
         int? idDepartamento,
         CancellationToken cancellationToken)
     {
-        const string sql = """
-            SELECT
-                emp.id_empleado AS IdEmpleado,
-                emp.numero_nomina AS NumeroNomina,
-                emp.nombre_completo AS NombreCompleto,
-                emp.correo_corporativo AS CorreoCorporativo,
-                emp.puesto AS Puesto,
-                emp.id_departamento AS IdDepartamento,
-                dep.nombre AS Departamento,
-                emp.activo AS Activo
-            FROM Empleados emp
-            LEFT JOIN Departamentos dep ON dep.id_departamento = emp.id_departamento
-            WHERE (@Nombre IS NULL OR emp.nombre_completo LIKE CONCAT('%', @Nombre, '%'))
-              AND (@IdDepartamento IS NULL OR emp.id_departamento = @IdDepartamento)
-            ORDER BY emp.nombre_completo
-            """;
-
         await using var connection = connectionFactory.CreateConnection();
         var employees = await connection.QueryAsync<EmpleadoResponse>(new CommandDefinition(
-            sql,
-            new { Nombre = string.IsNullOrWhiteSpace(nombre) ? null : nombre.Trim(), IdDepartamento = idDepartamento },
+            "sp_consultar_empleados",
+            new
+            {
+                p_nombre = string.IsNullOrWhiteSpace(nombre) ? null : nombre.Trim(),
+                p_id_departamento = idDepartamento
+            },
+            commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken));
         return employees.AsList();
     }
@@ -105,31 +94,19 @@ public sealed class EmpleadosService(IMySqlConnectionFactory connectionFactory) 
         EmpleadoRequest request,
         CancellationToken cancellationToken)
     {
-        const string sql = """
-            INSERT INTO Empleados (
-                numero_nomina,
-                nombre_completo,
-                correo_corporativo,
-                puesto,
-                id_departamento
-            )
-            VALUES (
-                @NumeroNomina,
-                @NombreCompleto,
-                @CorreoCorporativo,
-                @Puesto,
-                @IdDepartamento
-            )
-            """;
-
         await using var connection = connectionFactory.CreateConnection();
-        await connection.OpenAsync(cancellationToken);
-        await connection.ExecuteAsync(new CommandDefinition(
-            sql,
-            request,
+        return await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            "sp_crear_empleado",
+            new
+            {
+                p_numero_nomina = request.NumeroNomina,
+                p_nombre_completo = request.NombreCompleto,
+                p_correo_corporativo = request.CorreoCorporativo,
+                p_puesto = request.Puesto,
+                p_id_departamento = request.IdDepartamento
+            },
+            commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken));
-        return await connection.ExecuteScalarAsync<int>(
-            new CommandDefinition("SELECT LAST_INSERT_ID()", cancellationToken: cancellationToken));
     }
 
     public async Task<bool> ActualizarAsync(

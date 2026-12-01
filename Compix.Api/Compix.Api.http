@@ -79,7 +79,11 @@ Content-Type: application/json
   "ubicacionFisica": "Edificio B"
 }
 
-### Listar empleados por nombre y departamento
+### Listar todos los empleados
+GET {{baseUrl}}/api/empleados
+Authorization: Bearer {{token}}
+
+### Filtrar empleados por nombre y departamento
 GET {{baseUrl}}/api/empleados?nombre=Ana&idDepartamento={{departamentoId}}
 Authorization: Bearer {{token}}
 
