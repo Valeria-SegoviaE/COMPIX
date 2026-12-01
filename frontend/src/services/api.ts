@@ -1,4 +1,5 @@
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? ''
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
+  || 'https://compix-backend.onrender.com'
 const SESSION_KEY = 'compix_session'
 let expirationHandled = false
 

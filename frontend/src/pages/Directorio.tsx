@@ -25,6 +25,8 @@ export default function Directorio() {
   const [employees, setEmployees] = useState<EmployeeRecord[]>([])
   const [departmentId, setDepartmentId] = useState<number | null>(null)
   const [departmentForm, setDepartmentForm] = useState({ nombre: '', ubicacionFisica: '' })
+  const [employeeFormOpen, setEmployeeFormOpen] = useState(false)
+  const [employeeForm, setEmployeeForm] = useState({ nombreCompleto: '', numeroNomina: '', idDepartamento: '' })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -96,6 +98,34 @@ export default function Directorio() {
     setNotice('')
   }
 
+  const saveEmployee = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      const request = {
+        nombreCompleto: employeeForm.nombreCompleto.trim(),
+        numeroNomina: employeeForm.numeroNomina.trim(),
+        idDepartamento: employeeForm.idDepartamento ? Number(employeeForm.idDepartamento) : null,
+        activo: true,
+      }
+      const created = await apiRequest<EmployeeRecord>('/api/empleados', {
+        method: 'POST',
+        body: JSON.stringify(request),
+      })
+      if (created) setEmployees((items) => [created, ...items])
+      else await loadDirectory()
+      setEmployeeForm({ nombreCompleto: '', numeroNomina: '', idDepartamento: '' })
+      setEmployeeFormOpen(false)
+      setNotice('El empleado se agregó correctamente.')
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'No fue posible agregar el empleado.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <div className="directory-grid">
       {notice && <div className="assignment-notice" role="status">{notice}<button type="button" onClick={() => setNotice('')} aria-label="Cerrar aviso">×</button></div>}
@@ -122,7 +152,29 @@ export default function Directorio() {
       </section>
 
       <section className="panel directory-panel">
-        <div className="section-title"><span><Icon name="users" /></span><div><h2>Empleados</h2><p>Consulta de empleados y su departamento</p></div></div>
+        <div className="section-title directory-section-title">
+          <span><Icon name="users" /></span>
+          <div><h2>Empleados</h2><p>Consulta de empleados y su departamento</p></div>
+          {isAdmin && <Button icon="plus" onClick={() => {
+            setEmployeeFormOpen((open) => !open)
+            setError('')
+            setNotice('')
+          }}>{employeeFormOpen ? 'Cancelar' : 'Agregar empleado'}</Button>}
+        </div>
+        {isAdmin && employeeFormOpen && <form className="form-grid directory-form" onSubmit={(event) => void saveEmployee(event)}>
+          <Field label="Nombre completo" required value={employeeForm.nombreCompleto} placeholder="Nombre y apellidos" onChange={(value) => setEmployeeForm({ ...employeeForm, nombreCompleto: value })} />
+          <Field label="Número de nómina" required value={employeeForm.numeroNomina} placeholder="Ej. EMP-001" onChange={(value) => setEmployeeForm({ ...employeeForm, numeroNomina: value })} />
+          <label className="field">
+            <span>Departamento</span>
+            <select value={employeeForm.idDepartamento} onChange={(event) => setEmployeeForm({ ...employeeForm, idDepartamento: event.target.value })}>
+              <option value="">Sin departamento</option>
+              {departments.map((department) => <option key={department.idDepartamento} value={department.idDepartamento}>{department.nombre}</option>)}
+            </select>
+          </label>
+          <div className="form-actions">
+            <Button type="submit" icon="check" disabled={saving}>{saving ? 'Guardando...' : 'Guardar empleado'}</Button>
+          </div>
+        </form>}
         <div className="table-scroll"><table>
           <thead><tr><th>EMPLEADO</th><th>N.º DE NÓMINA</th><th>DEPARTAMENTO</th><th>ESTADO</th></tr></thead>
           <tbody>{employees.map((employee) => <tr key={employee.idEmpleado}>
