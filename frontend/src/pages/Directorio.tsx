@@ -15,6 +15,8 @@ interface EmployeeRecord {
   idEmpleado: number
   nombreCompleto: string
   numeroNomina: string
+  correoCorporativo: string
+  puesto?: string | null
   departamento?: string | null
   activo: boolean
 }
@@ -26,7 +28,13 @@ export default function Directorio() {
   const [departmentId, setDepartmentId] = useState<number | null>(null)
   const [departmentForm, setDepartmentForm] = useState({ nombre: '', ubicacionFisica: '' })
   const [employeeFormOpen, setEmployeeFormOpen] = useState(false)
-  const [employeeForm, setEmployeeForm] = useState({ nombreCompleto: '', numeroNomina: '', idDepartamento: '' })
+  const [employeeForm, setEmployeeForm] = useState({
+    nombreCompleto: '',
+    numeroNomina: '',
+    correoCorporativo: '',
+    puesto: '',
+    idDepartamento: '',
+  })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -107,8 +115,9 @@ export default function Directorio() {
       const request = {
         nombreCompleto: employeeForm.nombreCompleto.trim(),
         numeroNomina: employeeForm.numeroNomina.trim(),
+        correoCorporativo: employeeForm.correoCorporativo.trim(),
+        puesto: employeeForm.puesto.trim() || null,
         idDepartamento: employeeForm.idDepartamento ? Number(employeeForm.idDepartamento) : null,
-        activo: true,
       }
       const created = await apiRequest<EmployeeRecord>('/api/empleados', {
         method: 'POST',
@@ -116,7 +125,7 @@ export default function Directorio() {
       })
       if (created) setEmployees((items) => [created, ...items])
       else await loadDirectory()
-      setEmployeeForm({ nombreCompleto: '', numeroNomina: '', idDepartamento: '' })
+      setEmployeeForm({ nombreCompleto: '', numeroNomina: '', correoCorporativo: '', puesto: '', idDepartamento: '' })
       setEmployeeFormOpen(false)
       setNotice('El empleado se agregó correctamente.')
     } catch (saveError) {
@@ -164,6 +173,8 @@ export default function Directorio() {
         {isAdmin && employeeFormOpen && <form className="form-grid directory-form" onSubmit={(event) => void saveEmployee(event)}>
           <Field label="Nombre completo" required value={employeeForm.nombreCompleto} placeholder="Nombre y apellidos" onChange={(value) => setEmployeeForm({ ...employeeForm, nombreCompleto: value })} />
           <Field label="Número de nómina" required value={employeeForm.numeroNomina} placeholder="Ej. EMP-001" onChange={(value) => setEmployeeForm({ ...employeeForm, numeroNomina: value })} />
+          <Field label="Correo corporativo" required type="email" value={employeeForm.correoCorporativo} placeholder="nombre@empresa.com" onChange={(value) => setEmployeeForm({ ...employeeForm, correoCorporativo: value })} />
+          <Field label="Puesto" value={employeeForm.puesto} placeholder="Ej. Analista" onChange={(value) => setEmployeeForm({ ...employeeForm, puesto: value })} />
           <label className="field">
             <span>Departamento</span>
             <select value={employeeForm.idDepartamento} onChange={(event) => setEmployeeForm({ ...employeeForm, idDepartamento: event.target.value })}>
